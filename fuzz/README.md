@@ -77,7 +77,8 @@ that feeds files or stdin; libFuzzer builds define `FUZZ_NO_MAIN`.
 
 ### FDT (`fdt_harness.c`)
 
-1. `fdt_init` on the bytes (failed init clears the tree pointer).
+1. `fdt_init_sized` validates the tree against the supplied byte count.
+   Failed initialization clears the tree pointer.
 2. Walk nodes with `fdt_next_node` / props / `fdt_reg` / path and
    compatible lookups.
 3. Links `common/fw/fdt.c` and `common/efi/fdt.c`.

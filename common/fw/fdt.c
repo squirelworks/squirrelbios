@@ -71,12 +71,13 @@ static uint32_t align4(uint32_t v)
     return (v + 3) & ~3u;
 }
 
-int dtb_check(const void *fdt)
+int dtb_check_sized(const void *fdt, size_t available)
 {
-    if (!fdt || hdr(fdt, HDR_MAGIC) != FDT_MAGIC)
+    if (!fdt || available < HDR_LEN || hdr(fdt, HDR_MAGIC) != FDT_MAGIC)
         return -1;
     uint32_t total = hdr(fdt, HDR_TOTALSIZE);
-    if (hdr(fdt, HDR_VERSION) < 16 || total < HDR_LEN || total > 0x4000000)
+    if (hdr(fdt, HDR_VERSION) < 16 || total < HDR_LEN ||
+        total > available || total > 0x4000000)
         return -1;
     if (hdr(fdt, HDR_OFF_STRUCT) >= total || hdr(fdt, HDR_OFF_STRINGS) > total)
         return -1;
@@ -84,6 +85,11 @@ int dtb_check(const void *fdt)
         (uint64_t)hdr(fdt, HDR_OFF_STRINGS) + hdr(fdt, HDR_SIZE_STRINGS) > total)
         return -1;
     return 0;
+}
+
+int dtb_check(const void *fdt)
+{
+    return dtb_check_sized(fdt, SIZE_MAX);
 }
 
 uint32_t dtb_total_size(const void *fdt)
@@ -98,27 +104,53 @@ static uint32_t struct_size(const void *fdt)
     return hdr(fdt, HDR_TOTALSIZE) - hdr(fdt, HDR_OFF_STRUCT);
 }
 
+/* Return the length including the terminator, or zero for a missing one. */
+static uint32_t string_size(const char *s, uint32_t max)
+{
+    for (uint32_t i = 0; i < max; i++)
+        if (!s[i])
+            return i + 1;
+    return 0;
+}
+
 /* Tag at off; *next is the offset just past it (and its payload). Past
  * the structure block reads as FDT_END. */
 static uint32_t tag_at(const void *fdt, int off, int *next)
 {
     const uint8_t *s = sblock(fdt);
-    if (off < 0 || (uint32_t)off + 4 > struct_size(fdt)) {
-        *next = off + 4;
-        return FDT_END;
-    }
+    uint32_t size = struct_size(fdt);
+    if (off < 0 || (uint32_t)off + 4 > size)
+        goto invalid;
     uint32_t tag = dtb_be32(s + off);
-    int n = off + 4;
+    uint32_t n = (uint32_t)off + 4;
     switch (tag) {
-    case FDT_BEGIN_NODE:
-        n += align4((uint32_t)strlen((const char *)s + n) + 1);
-        break;
-    case FDT_PROP:
-        n += 8 + align4(dtb_be32(s + n));
+    case FDT_BEGIN_NODE: {
+        uint32_t len = string_size((const char *)s + n, size - n);
+        if (!len || align4(len) > size - n)
+            goto invalid;
+        n += align4(len);
         break;
     }
-    *next = n;
+    case FDT_PROP: {
+        if (size - n < 8)
+            goto invalid;
+        uint32_t len = dtb_be32(s + n);
+        uint32_t name = dtb_be32(s + n + 4);
+        uint32_t strings = hdr(fdt, HDR_SIZE_STRINGS);
+        n += 8;
+        if (len > size - n || align4(len) > size - n ||
+            name >= strings || !string_size(strblock(fdt) + name, strings - name))
+            goto invalid;
+        n += align4(len);
+        break;
+    }
+    }
+    *next = (int)n;
     return tag;
+
+invalid:
+    *next = (int)size;
+    return FDT_END;
 }
 
 int dtb_root(const void *fdt)
@@ -327,9 +359,14 @@ int dtb_compatible(const void *fdt, int node, const char *compat)
     const char *p = dtb_prop(fdt, node, "compatible", &len);
     if (!p)
         return 0;
-    for (int i = 0; i < len; i += (int)strlen(p + i) + 1)
+    for (int i = 0; i < len;) {
+        uint32_t size = string_size(p + i, (uint32_t)(len - i));
+        if (!size)
+            return 0;
         if (!strcmp(p + i, compat))
             return 1;
+        i += (int)size;
+    }
     return 0;
 }
 
