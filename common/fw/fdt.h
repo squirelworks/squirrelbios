@@ -35,7 +35,10 @@ static inline uint64_t dtb_be64(const void *p)
 
 /* Reading. A node is named by the offset of its FDT_BEGIN_NODE token in
  * the structure block; -1 means "not found". */
-int dtb_check(const void *fdt);                  /* 0 when the header is sane */
+/* Use the sized entry point when the backing buffer length is known.
+ * dtb_check assumes the platform has mapped the full declared blob. */
+int dtb_check_sized(const void *fdt, size_t available);
+int dtb_check(const void *fdt);
 uint32_t dtb_total_size(const void *fdt);
 int dtb_root(const void *fdt);
 int dtb_path(const void *fdt, const char *path); /* "/cpus/cpu@0"; a unit address may be left out */

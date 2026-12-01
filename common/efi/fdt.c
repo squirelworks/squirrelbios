@@ -8,14 +8,19 @@
 
 static const void *blob;
 
-int fdt_init(const void *p)
+int fdt_init_sized(const void *p, usize available)
 {
-    if (!p || dtb_check(p) || dtb_root(p) < 0) {
+    if (dtb_check_sized(p, available) || dtb_root(p) < 0) {
         blob = NULL;
         return 0;
     }
     blob = p;
     return 1;
+}
+
+int fdt_init(const void *p)
+{
+    return fdt_init_sized(p, SIZE_MAX);
 }
 
 const void *fdt_blob(void) { return blob; }
@@ -66,8 +71,10 @@ int fdt_find_enabled(const char *compat, int start)
 {
     int n = start;
     while ((n = fdt_find_compatible(compat, n)) >= 0) {
-        const char *st = fdt_prop(n, "status", NULL);
-        if (!st || !strcmp(st, "okay") || !strcmp(st, "ok"))
+        u32 len;
+        const char *st = fdt_prop(n, "status", &len);
+        if (!st || (len >= sizeof "okay" && !memcmp(st, "okay", sizeof "okay")) ||
+            (len >= sizeof "ok" && !memcmp(st, "ok", sizeof "ok")))
             return n;
     }
     return -1;

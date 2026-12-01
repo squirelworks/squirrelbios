@@ -36,7 +36,7 @@ int LLVMFuzzerTestOneInput(const u8 *data, usize size)
     if (cap)
         memcpy(buf, data, cap);
 
-    if (fdt_init(buf)) {
+    if (fdt_init_sized(buf, cap)) {
         depth = 0;
         node = -1;
         n = 0;

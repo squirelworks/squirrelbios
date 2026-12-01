@@ -123,6 +123,7 @@ void fwcfg_read(u16 select, void *buf, u32 len);
 
 /* fdt.c: the flattened device tree QEMU hands the firmware */
 int fdt_init(const void *blob);
+int fdt_init_sized(const void *blob, usize available);
 const void *fdt_blob(void);
 u32 fdt_size(void);
 /* The first node after start (-1: from the root) whose compatible list
