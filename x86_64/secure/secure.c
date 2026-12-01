@@ -115,14 +115,16 @@ int pe_authenticode_walk(const u8 *img, UINTN size, hash_update_fn update, void 
     if (rd16(opt) != 0x20B || optsize < 112)
         return 0;
     u32 hdr = rd32(opt + 60), ndirs = rd32(opt + 108);
-    const u8 *sect = opt + optsize;
-    u32 cksum = (u32)(opt + 64 - img);
-    u32 secdir = (u32)(opt + 112 + 4 * 8 - img);
-    u32 cert_size = 0;
-    if (ndirs > 4 && optsize >= 112 + 5 * 8)
-        cert_size = rd32(img + secdir + 4);
-    if (hdr > size || hdr < secdir + 8 || (u64)(sect - img) + nsect * 40ULL > size || nsect > 96)
+    u64 sect_off = (u64)pe + 24 + optsize;
+    u64 cksum = (u64)pe + 24 + 64;
+    u64 secdir = (u64)pe + 24 + 112 + 4 * 8;
+    if (hdr > size || hdr < secdir + 8 || nsect > 96 ||
+        sect_off + nsect * 40ULL > size ||
+        (ndirs > 4 && optsize < 112 + 5 * 8))
         return 0;
+
+    const u8 *sect = img + sect_off;
+    u32 cert_size = ndirs > 4 ? rd32(img + secdir + 4) : 0;
 
     update(c, img, cksum);
     if (ndirs > 4) {
