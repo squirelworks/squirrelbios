@@ -48,6 +48,9 @@ that feeds files or stdin; libFuzzer builds define `FUZZ_NO_MAIN`.
 
 ### Authenticode / PKCS#7 (`authenticode_harness.c`)
 
+The PE hash walker checks the header and section table bounds before reading
+the certificate directory.
+
 1. Feed the bytes to `pkcs7_authenticode`, `pkcs7_detached`, and
    `x509_rsa_key` (`x86_64/secure/der.c`).
 2. Call `pe_authenticode_hash` and walk a PE security directory's
