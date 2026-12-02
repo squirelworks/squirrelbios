@@ -26,5 +26,5 @@ jobs:
             -machine virt,aia=aplic-imsic,dumpdtb=virt-aia.dtb \
             -smp 2 -m 256M -display none -bios none
           dtc -q -I dtb -O dts -o virt-aia.dts virt-aia.dtb
-          grep -E 'compatible = "riscv,aplic"' virt-aia.dts
-          grep -E 'compatible = "riscv,imsics"' virt-aia.dts
+          grep -E 'compatible[[:space:]]*=[^;]*"riscv,aplic"' virt-aia.dts
+          grep -E 'compatible[[:space:]]*=[^;]*"riscv,imsics"' virt-aia.dts
