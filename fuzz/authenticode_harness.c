@@ -48,18 +48,20 @@ static void fuzz_pe_certs(const u8 *img, usize size)
     if (size < 0x40 || img[0] != 'M' || img[1] != 'Z')
         return;
     pe = rd32(img + 0x3C);
-    if ((u64)pe + 24 + 112 > size || memcmp(img + pe, "PE\0\0", 4))
+    u64 opt_off = (u64)pe + 24;
+    if (opt_off + 112 + 5 * 8 > size || memcmp(img + pe, "PE\0\0", 4))
         return;
-    opt = img + pe + 24;
+    u16 opt_size = rd16(img + pe + 20);
+    if (opt_size < 112 + 5 * 8 || opt_off + opt_size > size)
+        return;
+    opt = img + opt_off;
     if (rd16(opt) != 0x20B)
         return;
     ndirs = rd32(opt + 108);
-    off = 0;
-    len = 0;
-    if (ndirs > 4) {
-        off = rd32(opt + 112 + 4 * 8);
-        len = rd32(opt + 112 + 4 * 8 + 4);
-    }
+    if (ndirs <= 4)
+        return;
+    off = rd32(opt + 112 + 4 * 8);
+    len = rd32(opt + 112 + 4 * 8 + 4);
     if (!len || (u64)off + len > size || off < 0x40)
         return;
 
