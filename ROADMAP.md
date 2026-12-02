@@ -44,7 +44,7 @@ suite-wide continuation plan is `docs/CONTINUANCE.md` in squirrelsoft.
   F1-scale (1024 CPUs / two ECAM segments, host-side `tests/acpicheck.py`) is in #169.
 - **Open:** C5 real-board flash, D2 desk Raspberry Pi 4/5, RISC-V AIA MSI
   mode (**M10**, blocked on CI QEMU 8.2). F4-scale is optional
-  `make f4-scale` (not in CI). Signed capsule apply, flash rewrite via
+  `make f4-scale` (optional nightly CI, outside the required suite). Signed capsule apply, flash rewrite via
   NV identity (M2), project-key / ESRT path (M4), measured TPM
   event-log hand-off (SQTL / M5), os-boot sync (M6 / pinned
   Squirrel-OS/2 `v2.3.0`), docs_lint harden (M7), Setup UI polish (M3),

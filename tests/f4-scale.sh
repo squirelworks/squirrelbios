@@ -1,5 +1,6 @@
 #!/bin/sh
-# Optional F4-scale check (roadmap f4-scale). Not part of make test / CI.
+# Optional F4-scale check (roadmap f4-scale). The nightly workflow runs
+# a smaller hosted profile outside make test.
 #
 #   make f4-scale
 #
