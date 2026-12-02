@@ -1988,15 +1988,20 @@ else
     echo "SKIP  x86_64-sb-os2, x86_64-sb-os2-esp, x86_64-sb-os2-unsigned (no swtpm)"
 fi
 
+CAP_DB=name=opt/org.squirrelworks/capsule-db
+CAP_FILE=name=opt/org.squirrelworks/capsule
+
 # Phase G M18: pre-3.0 verified-chain rehearsal — one QEMU recipe with
 # SB on + signed stand-in + TPM measure + SQTL hand-off + M16 policy v1.
 M3_APP="APP m3-rehearsal cfg=ok acpi=ok log=ok tcg2=ok extend=ok|efi: ExitBootServices|APP m3-rehearsal ebs=ok"
 if command -v swtpm >/dev/null 2>&1 && command -v swtpm_setup >/dev/null 2>&1; then
     start_swtpm sha256
-    run x86_64-m3-rehearsal "secure: Secure Boot on (fixed keys)|secure: image verified: signed by db entry 1 (X.509)|tpm: TPM 2.0 at 0xfed40000 (TIS, 1014:0001), PCR banks SHA-256|tpm: SQTL event-log hand-off at|tpm: measured-boot policy v1|$M3_APP|@exit=1|!=bad" \
+    run x86_64-m3-rehearsal "secure: Secure Boot on (fixed keys)|secure: image verified: signed by db entry 1 (X.509)|tpm: TPM 2.0 at 0xfed40000 (TIS, 1014:0001), PCR banks SHA-256|tpm: SQTL event-log hand-off at|tpm: measured-boot policy v1|capsule: trust ESL|capsule: applying fw_cfg capsule|capsule: apply ok version=0x00020400 (flash rewrite via NV)|$M3_APP|@exit=1|!=bad" \
         "$QEMU_X86_64" -M q35 -bios x86_64/squirrel-bios.fd $TPM_DEV \
         -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
         -fw_cfg $SB_DB,file=$SB/sb-db-x509.esl \
+        -fw_cfg $CAP_DB,file=$SB/sb-db-x509.esl \
+        -fw_cfg $CAP_FILE,file=$SB/capsule-good.cap \
         -fw_cfg $X64_BOOT,file=$SB/m3-rehearsal-signed.efi
 else
     echo "SKIP  x86_64-m3-rehearsal (no swtpm)"
@@ -2065,8 +2070,6 @@ run x86_64-ipmi-none "ipmi: none|APP ipmi none|!SPMI" \
 run x86_64-capsule "capsule: ESRT at|capsule: UpdateCapsule n=1 persist=0 populate=0 reset=0|APP capsule esrt=ok query=ok update=ok attempt=ok osind=ok|efi: image returned 0x0|!=bad" \
     "$QEMU_X86_64" -M q35 -bios x86_64/squirrel-bios.fd -fw_cfg $X64_BOOT,file=$TEST_DIR/x86_64-capsule.efi
 
-CAP_DB=name=opt/org.squirrelworks/capsule-db
-CAP_FILE=name=opt/org.squirrelworks/capsule
 run x86_64-capsule-signed "capsule: trust ESL|capsule: apply ok version=0x00020400 (flash rewrite via NV)|capsule: apply refused (auth)|capsule: UpdateCapsule SGL-only unsupported|capsule: UpdateCapsule persist supports one capsule only|capsule: staged version=0x00020400|APP capsule-signed good=ok bad=ok stage=ok sgl=ok multi=ok attempt=ok|efi: image returned 0x0|!=bad" \
     "$QEMU_X86_64" -M q35 -bios x86_64/squirrel-bios.fd \
     -fw_cfg $CAP_DB,file=$SB/sb-db-x509.esl \
