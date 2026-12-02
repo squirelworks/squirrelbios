@@ -142,6 +142,7 @@ wait_log() {
     name=$1
     log=$2
     expect=$3
+    guest_pid=$4
     ticks=$((TIMEOUT * 10))
     while :; do
         if log_ok "$log" "$expect"; then
@@ -149,12 +150,22 @@ wait_log() {
             pass=$((pass + 1))
             return 0
         fi
+        if ! kill -0 "$guest_pid" 2>/dev/null; then
+            guest_status=0
+            wait "$guest_pid" 2>/dev/null || guest_status=$?
+            echo "f4-scale: $name exited before boot checks completed (status $guest_status)" >&2
+            break
+        fi
         [ "$ticks" -le 0 ] && break
         sleep 0.1
         ticks=$((ticks - 1))
     done
     echo "FAIL  $name (expected: $expect)"
-    sed 's/^/      | /' "$log" | tail -40
+    for diagnostic in "$log" "${log%.log}.err"; do
+        [ -f "$diagnostic" ] || continue
+        echo "      $diagnostic"
+        tail -40 "$diagnostic" | sed 's/^/      | /'
+    done
     fail=$((fail + 1))
     return 1
 }
@@ -183,12 +194,13 @@ while [ "$i" -lt "$SCALE_NODES" ]; do
     "$QEMU" -M q35 -m 128 -bios "$BIOS" -display none -monitor none \
         -serial "file:$log" \
         -netdev socket,id=n0,udp=127.0.0.1:$NETSIM_PORT,localaddr=127.0.0.1:$((NETSIM_PORT + 10 + i)) \
-        -device virtio-net-pci,netdev=n0,mac="$(mac_of "$i")" >/dev/null 2>&1 &
+        -device virtio-net-pci,netdev=n0,mac="$(mac_of "$i")" >/dev/null 2>"${log%.log}.err" &
     nodes="$nodes $!"
     i=$((i + 1))
 done
 
 # Node 0: the large NUMA node (foreground wait).
+small_nodes=$nodes
 BIG_LOG=$WORK/node-0.log
 rm -f "$BIG_LOG"
 # shellcheck disable=SC2046
@@ -197,14 +209,15 @@ rm -f "$BIG_LOG"
     -bios "$BIOS" -display none -monitor none \
     -serial "file:$BIG_LOG" \
     -netdev socket,id=n0,udp=127.0.0.1:$NETSIM_PORT,localaddr=127.0.0.1:$((NETSIM_PORT + 1)) \
-    -device virtio-net-pci,netdev=n0,mac="$(mac_of 0)" >/dev/null 2>&1 &
-nodes="$nodes $!"
+    -device virtio-net-pci,netdev=n0,mac="$(mac_of 0)" >/dev/null 2>"${BIG_LOG%.log}.err" &
+big_pid=$!
+nodes="$nodes $big_pid"
 
-wait_log "x86_64-uefi-f4-scale-0-smp$BIG_SMP" "$BIG_LOG" "$(expect_big)" || true
+wait_log "x86_64-uefi-f4-scale-0-smp$BIG_SMP" "$BIG_LOG" "$(expect_big)" "$big_pid" || true
 
 i=1
-while [ "$i" -lt "$SCALE_NODES" ]; do
-    wait_log "x86_64-uefi-f4-scale-$i" "$WORK/node-$i.log" "$(expect_net "$i")" || true
+for guest in $small_nodes; do
+    wait_log "x86_64-uefi-f4-scale-$i" "$WORK/node-$i.log" "$(expect_net "$i")" "$guest" || true
     i=$((i + 1))
 done
 

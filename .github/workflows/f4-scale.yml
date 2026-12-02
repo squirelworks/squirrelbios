@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/f4-scale.yml"
+      - "tests/f4-scale.sh"
 
 permissions:
   contents: read
