@@ -400,7 +400,7 @@ Do not burn a minor bump for typos.
 
 | Mark | Title | Lane | Depends | Acceptance |
 |------|-------|------|---------|------------|
-| later | Pi 5 research → CONFIG | `-2eaf` | M11 optional | design note under `boards/` |
+| later | Pi 5 research → CONFIG | `-2eaf` | M11 optional | [Board design note](../boards/rpi5/README.md). Build configuration pending board-specific boot evidence. |
 | later | F4-scale in optional nightly | `-2eaf` | — | Nightly `make f4-scale` on four guests with a 64-vCPU NUMA node. The required `make test` suite stays separate. |
 | later | More host fuzz targets | `-2eaf` | — | `make fuzz-*` + optional workflow |
 | later | Real SPI capsule on desk hardware | `needs: squirrel` | M2 | post-merge note |
