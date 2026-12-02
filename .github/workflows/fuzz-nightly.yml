@@ -47,18 +47,31 @@ jobs:
             python3 "${{ matrix.mkcorpus }}" -o "${{ matrix.corpus }}"
           fi
 
-      - name: Build libFuzzer binary
-        id: build
+      - name: Check libFuzzer and ASan availability
+        id: runtime
         run: |
-          if make fuzz-${{ matrix.target }}-libfuzzer; then
-            echo "ok=1" >> "$GITHUB_OUTPUT"
+          if clang -fsanitize=fuzzer,address -x c -o "$RUNNER_TEMP/fuzz-runtime-probe" - <<'EOF'
+          #include <stddef.h>
+          #include <stdint.h>
+          int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+              (void)data;
+              (void)size;
+              return 0;
+          }
+          EOF
+          then
+            echo "available=1" >> "$GITHUB_OUTPUT"
           else
-            echo "ok=0" >> "$GITHUB_OUTPUT"
-            echo "clang libFuzzer/ASan not available; skipping budget run"
+            echo "available=0" >> "$GITHUB_OUTPUT"
+            echo "clang libFuzzer/ASan runtime unavailable; skipping budget run"
           fi
 
+      - name: Build libFuzzer binary
+        if: steps.runtime.outputs.available == '1'
+        run: make fuzz-${{ matrix.target }}-libfuzzer
+
       - name: Run fixed budget
-        if: steps.build.outputs.ok == '1'
+        if: steps.runtime.outputs.available == '1'
         run: |
           BIN="build/fuzz/${{ matrix.target }}-fuzz-libfuzzer"
           "$BIN" -max_total_time=60 -timeout=5 "${{ matrix.corpus }}"
