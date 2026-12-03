@@ -494,7 +494,8 @@ Full mark list (versions, acceptance, issue titles):
 ### RISCV-AIA-MSI — Linux on `virt,aia=aplic-imsic`  `cursor-codex` (blocked on QEMU)
 - **Background:** TODO.md `riscv-aia`: APLIC direct mode works; MSI mode storms on QEMU 8.2.
 - **Open:** program `smsiaddrcfg`/`smsiaddrcfgh` in the M-level APLIC, retest with
-  QEMU ≥ 9.1 and a 6.14+ kernel; `LINUX_AIA=imsic make linux-big` reaches the shell.
+  QEMU ≥ 9.1 and a 6.14+ kernel; run `make linux-riscv-aia-msi` to check the shell, four harts, both
+  NUMA nodes and two PCI devices. Verify firmware MSI delivery separately.
 
 ### F4-scale — more diskless nodes and a large NUMA node  `status: done`
 - **Done:** optional `make f4-scale` (`tests/f4-scale.sh`): eight x86_64
