@@ -19,15 +19,17 @@ Companion rehearsal for the OS/2 2.9 bridge — **not** a Phase E redo and
 - **Smoke:** `x86_64-m3-rehearsal` — `q35` + swtpm +
   `opt/org.squirrelworks/db` + signed stand-in on fw_cfg; expects SB
   verify, TPM present, SQTL hand-off, measured-boot policy v1, and the
-  APP lines above.
+  APP lines above. The same QEMU boot loads the signed `capsule-good.cap`
+  fixture through fw_cfg and requires a successful apply through the simulated
+  nonvolatile firmware identity.
 - **Version:** ladder **2.9.0**; `SQ_VERSION` stays **2.3.0** until M14
   cuts the `2.6.0` product banner (same deferral as M15/M16). Do not
   jump `SQ_VERSION` to 2.9.0 in this mark.
 - **Honest gaps (this mark):**
   - **Real OS/2 2.9 PE** is not available yet — project-signed stand-in
     only (same test key as M15).
-  - **Signed capsule apply** is not part of this single QEMU recipe
-    (covered by `x86_64-capsule-signed` / `x86_64-capsule-key`).
+  - **Physical flash** still needs board evidence. The capsule apply here
+    exercises the QEMU nonvolatile identity stand-in.
   - **M14** `2.6.0` / **M20** `3.0.0` banners stay owner cuts.
   - ~~**M17**~~ suite matrix landed on `main` (not a hard dep for the
     smoke).
