@@ -332,8 +332,11 @@ Eight x86_64 UEFI guests join one simulated network (`tests/netsim.py`)
 and TFTP the same stand-in image. Node 0 is a large NUMA machine
 (`-smp 256`, four memory nodes by default). Under QEMU TCG (no x2APIC)
 the script falls back to 255 CPUs and says so; with KVM and a host CPU
-that has x2APIC, 256 runs as asked. Not part of `make test` or CI (a
-few minutes under TCG). Logs are `build/f4-scale/node-*.log`.
+that has x2APIC, 256 runs as asked. Outside `make test` (a
+few minutes under TCG). The [F4 scale workflow](.github/workflows/f4-scale.yml)
+runs the four-guest, 64-vCPU profile nightly and supports manual runs from
+GitHub Actions. Local guest logs are under `build/f4-scale/`. CI uploads
+those logs and QEMU probe diagnostics as `f4-scale-logs`.
 
 ### Host parser fuzz corpus smoke (optional, Phase G)
 
