@@ -1166,6 +1166,11 @@ linux-big: riscv
 	    LINUX_WORKLOAD='$(BIG_WORKLOAD)' LINUX_EXPECT='$(BIG_EXPECT)' \
 	    LINUX_TIMEOUT=$${LINUX_TIMEOUT:-900} tests/linux-shell.sh
 
+# Opt-in Linux smoke for the M10 AIA machine configuration.
+.PHONY: linux-riscv-aia-msi
+linux-riscv-aia-msi:
+	LINUX_AIA=aplic-imsic $(MAKE) linux-big BIG_SMP=4 BIG_MEM=2G BIG_NUMA=2
+
 # Optional, not part of make test: repeated Linux boots on 1 to 8 harts
 # with tests/smpstress.c keeping the harts fencing and interrupting each
 # other (needs riscv64-linux-gnu-gcc). STRESS_HOTPLUG=1 adds CPU hotplug.
