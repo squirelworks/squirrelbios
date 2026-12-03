@@ -43,5 +43,8 @@ for those BIOS cells.
 | v2.9.0 *(planned)* | OS/2 2.9.x | UEFI SB + TPM rehearsal | `q35` + swtpm | `x86_64-m3-rehearsal` |
 | **v3.0.0** *(planned)* | **OS/2 3.0.0** | verified chain (legacy BIOS / CSM / UEFI) | `q35` + swtpm | aggregate M20 checks |
 
+For a manual run of the published OS/2 UEFI disk, see the
+[release-image boot recipe](../README.md#boot-the-published-squirrel-os2-uefi-image).
+
 Soft does not own rows; it may **index** them from squirrelsoft
 `docs/CONTINUANCE.md` / `docs/PATH_TO_3.0.0.md`.

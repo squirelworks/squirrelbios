@@ -400,6 +400,27 @@ qemu-system-riscv64 -M virt -nographic -bios riscv/squirrel-bios.bin -kernel ima
 
 See `common/handoff.md` for the contract each architecture provides.
 
+### Boot the published Squirrel-OS/2 UEFI image
+
+Download `SquirrelBIOS-2.2.0-x86_64-uefi.fd` from the
+[SquirrelBIOS v2.2.0 release](https://github.com/squirelworks/squirrelbios/releases/tag/v2.2.0)
+and `uefi.img` from the
+[Squirrel-OS/2 v2.3.0 release](https://github.com/squirelworks/squirrel-os2/releases/tag/v2.3.0).
+Verify the downloads against their release checksums, then run:
+
+```sh
+qemu-system-x86_64 -M q35 -bios SquirrelBIOS-2.2.0-x86_64-uefi.fd \
+  -drive if=none,id=esp,format=raw,file=uefi.img \
+  -device virtio-blk-pci,drive=esp -serial stdio
+```
+
+Check the serial console for the firmware starting `BOOTX64.EFI`, then
+check the QEMU display for the Squirrel-OS/2 banner and shell prompt.
+Record the image versions, checksums and boot output when reporting a result.
+This is a manual check of the published guest image. The
+[OS/2 regression](https://github.com/squirelworks/squirrel-os2/blob/v2.3.0/tools/regress.sh)
+uses its own ESP fixture and an auxiliary IDE disk.
+
 ## Roadmap
 
 [ROADMAP.md](ROADMAP.md) is where this firmware is going.
