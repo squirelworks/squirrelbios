@@ -282,9 +282,9 @@ fi
 printf 'echo linux-shell=$((40+2))\n' >&3
 wait_for "linux-shell=42" "command at the prompt"
 if [ "${LINUX_UART_MSI:-0}" = 1 ]; then
-    printf 'sh /bin/linux-uart-msi.sh\\n' >&3
+    printf 'sh /bin/linux-uart-msi.sh\n' >&3
     wait_for "m10-irq=armed" "UART MSI baseline"
-    printf 'm10-uart-probe\\n' >&3
+    printf 'm10-uart-probe\n' >&3
     wait_for "m10-irq=pass" "UART MSI delivery"
 fi
 # An optional workload, typed as one line; it must end by printing
