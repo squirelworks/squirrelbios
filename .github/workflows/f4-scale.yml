@@ -9,8 +9,14 @@ on:
       - ".github/workflows/f4-scale.yml"
       - "tests/f4-scale.sh"
 
+# Only a newer run for the same pull request may cancel this run.
+concurrency:
+  group: f4-scale-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
+  actions: write
 
 jobs:
   f4-scale:
