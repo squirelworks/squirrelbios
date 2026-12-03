@@ -86,7 +86,9 @@ die() { echo "linux-shell: $*" >&2; exit 1; }
     die "LINUX_AIA needs LINUX_KERNEL=6.14 (6.8 has no APLIC or IMSIC driver)"
 
 [ -f "$FIRMWARE" ] || die "$FIRMWARE is missing; run make riscv first"
-command -v "$QEMU_RISCV" >/dev/null || die "$QEMU_RISCV not found"
+if [ "${LINUX_PREPARE_ONLY:-0}" != 1 ]; then
+    command -v "$QEMU_RISCV" >/dev/null || die "$QEMU_RISCV not found"
+fi
 command -v cpio >/dev/null || die "cpio not found"
 mkdir -p "$WORK"
 
@@ -180,6 +182,11 @@ EOF
 chmod 755 "$root/init"
 initrd=$WORK/initramfs.cpio.gz
 (cd "$root" && find . | cpio -o -H newc -R 0:0 --quiet) | gzip -9 > "$initrd"
+
+if [ "${LINUX_PREPARE_ONLY:-0}" = 1 ]; then
+    echo "linux-shell: prepared $FIRMWARE, $image and $initrd"
+    exit 0
+fi
 
 # The RAM is a backend with reserve=off, so QEMU maps it without asking
 # the host to set the whole size aside. A 64G guest then starts on a
