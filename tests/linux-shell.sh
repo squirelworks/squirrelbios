@@ -158,6 +158,9 @@ cp "$WORK/busybox-deb/usr/bin/busybox" "$root/bin/busybox"
 rm -rf "$WORK/busybox-deb"
 ln -s busybox "$root/bin/sh"
 for f in $EXTRA; do cp "$f" "$root/bin/"; done
+if [ "${LINUX_UART_MSI:-0}" = 1 ]; then
+    cp "$(dirname "$0")/linux-uart-msi.sh" "$root/bin/" || die "cannot install UART MSI check"
+fi
 # /init runs before /dev/console exists (an unprivileged build cannot
 # make device nodes), so it mounts devtmpfs and then reattaches its own
 # stdin, stdout and stderr to the console
@@ -278,6 +281,12 @@ fi
 # The shell's own echo of this line shows $((40+2)), not 42
 printf 'echo linux-shell=$((40+2))\n' >&3
 wait_for "linux-shell=42" "command at the prompt"
+if [ "${LINUX_UART_MSI:-0}" = 1 ]; then
+    printf 'sh /bin/linux-uart-msi.sh\\n' >&3
+    wait_for "m10-irq=armed" "UART MSI baseline"
+    printf 'm10-uart-probe\\n' >&3
+    wait_for "m10-irq=pass" "UART MSI delivery"
+fi
 # An optional workload, typed as one line; it must end by printing
 # workload=done (the shell echo shows workload=do""ne, so it is split)
 if [ -n "$WORKLOAD" ]; then

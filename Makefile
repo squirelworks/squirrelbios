@@ -1169,7 +1169,7 @@ linux-big: riscv
 # Opt-in Linux smoke for the M10 AIA machine configuration.
 .PHONY: linux-riscv-aia-msi
 linux-riscv-aia-msi:
-	LINUX_AIA=aplic-imsic $(MAKE) linux-big BIG_SMP=4 BIG_MEM=2G BIG_NUMA=2
+	LINUX_UART_MSI=1 LINUX_AIA=aplic-imsic $(MAKE) linux-big BIG_SMP=4 BIG_MEM=2G BIG_NUMA=2
 
 # Optional, not part of make test: repeated Linux boots on 1 to 8 harts
 # with tests/smpstress.c keeping the harts fencing and interrupting each
